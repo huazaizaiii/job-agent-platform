@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from .. import enterprise_catalog, liepin_api, zhaopin_api
 from ..boss_collector import collector, Step
-from ..enterprise import COMPANIES, REGISTRY
+from ..enterprise import COMPANIES, REGISTRY, probe_company
 from ..enterprise_sessions import sessions
 from ..models import Job
 from ..xiaohongshu import detail
@@ -59,7 +59,7 @@ def enterprise_connection_action(identifier: str, action: str):
     if action == "open":
         return sessions.open(company)
     if action == "verify":
-        return sessions.verify(company)
+        return sessions.verify(company, probe_company)
     if action == "close":
         return sessions.close(company)
     raise HTTPException(status_code=400, detail="不支持的连接操作")

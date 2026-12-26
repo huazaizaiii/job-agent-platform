@@ -1,16 +1,20 @@
 # Job Agent Platform · 简历与岗位匹配工作台
 
-把简历和岗位要求逐条对照，回答三个问题：哪些要求已有项目经历支撑，哪些只提到过关键词，哪些仍需人工确认？工作台支持保存搜索、导出 CSV 和创建投递草稿。**系统不会自动投递。**
+把岗位要求与简历原文逐条对照，区分已有实践、仅提及关键词和缺少依据的要求。可保存历史、导出 CSV、生成投递草稿。**工作台仅供本机单用户使用，投递由用户完成。**
 
-[快速启动](#快速启动) · [架构设计](docs/architecture.md) · [评分规则](docs/matching.md) · [接口文档](docs/api.md) · [运行手册](docs/operations.md) · [迭代记录](docs/roadmap.md)
+[快速启动](#快速启动) · [模拟搜索](#用虚构数据验证一次搜索) · [检索流程](#检索流程) · [接口文档](docs/api.md) · [运行手册](docs/operations.md) · [迭代记录](docs/roadmap.md)
 
-## 核心功能
+## 系统架构
 
-- **简历规划**。解析 PDF、DOCX 和 TXT。根据简历原文提取技能、生成检索方向。按正文摘要和规划版本缓存分析结果，修改正文后重新计算。
-- **多来源检索**。企业官网和招聘网站按来源独立显示状态。对部分来源设置请求次数、分页和耗时上限，遇到登录、限流或不可用时保留失败原因。
-- **证据匹配**。先明确城市、薪资、年限和招聘者身份等约束。按核心技术、职责经历、岗位资历、业务领域和优先条件评分，区分“未体现”和“明确不满足”。
-- **可选模型解释**。模型只补充匹配解释。程序校验输出格式，逐条确认简历和岗位引文来自原文。模型失败时保留规则结果。
-- **任务与草稿**。按企业及页码保存采集进度，支持暂停和续采。按岗位去重草稿，最终提交由用户完成。
+![工作台通过 Java API 管理任务，Python 负责规划和匹配。H2 保存主业务状态，MySQL 保存企业官网岗位。](docs/diagrams/architecture.svg)
+
+**Java 管理任务与数据，Python 负责检索与评分。** React 工作台只访问 Java 的 `/api`。浏览器扩展通过本机通道配对，MCP 工具按需启动。图中虚线代表可选的外部访问，使用虚构数据演示时无需登录招聘网站。
+
+- **简历与任务**。支持 PDF、DOCX 和 TXT。[简历服务](services/api/src/main/java/dev/jobagent/resume/ResumeService.java) 保存版本，[搜索服务](services/api/src/main/java/dev/jobagent/search/SearchService.java) 保存本次文本快照与结果。
+- **企业岗位库**。[采集任务](services/api/src/main/java/dev/jobagent/enterprise/EnterpriseCollector.java) 按企业和页码续采。任务状态保存在主库，[企业岗位库](services/api/src/main/java/dev/jobagent/enterprise/EnterpriseJobs.java) 使用独立 MySQL 连接池保存岗位、分页记录和类别。
+- **投递边界**。[DraftService](services/api/src/main/java/dev/jobagent/application/DraftService.java) 校验岗位属于本次搜索，按岗位 ID 跨搜索去重。状态固定为 `DRAFT_ONLY`。
+
+[模块依赖与维护边界](docs/architecture.md#模块与依赖方向) · [来源接入状态](docs/enterprise-search.md)
 
 ## 快速启动
 
@@ -41,30 +45,16 @@ curl -s http://127.0.0.1:15173/api/searches \
 
 开发模式把端口改为 5173。上例使用默认演示来源，返回 `mode=demo_rules` 和 4 条虚构岗位。薪资上限恰好 50K 的岗位符合门槛，面议由开关单独控制。打开 `result.matches[].requirements` 查看单项依据，`result.trace` 查看执行步骤。演示搜索会写入本地历史。
 
-## 系统架构
+## 检索流程
 
-```mermaid
-flowchart LR
-    Web["React / TypeScript"] -->|/api| API["Spring Boot"]
-    API --> H2[("H2 简历、任务、草稿")]
-    API --> DB[("MySQL 企业岗位")]
-    API --> Agent["FastAPI"]
-    Agent --> Plan["规划与来源适配"]
-    Plan --> Rank["规则筛选与证据评分"]
-    Rank --> Result["匹配结果"]
-    Rank -. 可选 .-> LLM["模型解释与引文检查"]
-    LLM --> Result
-    Result --> API
-```
+![单次搜索使用 LangGraph，可选模型解释。自动批次按来源并发调度，复用评分逻辑并关闭模型。](docs/diagrams/flow.svg)
 
-### 关键设计
+| 路径 | 入口与执行方式 | 失败时的行为 |
+|---|---|---|
+| 单次搜索 | [LangGraph](services/agent/job_agent/workflow.py) 串联规划、检索、匹配。可选模型仅补充排序后的前两条。 | [模型适配器](services/agent/job_agent/llm.py) 校验结构并逐条比对原文，失败时保留规则解释，不改变分数。 |
+| 简历驱动批次 | [Java 调度](services/api/src/main/java/dev/jobagent/search/EnterpriseSearchService.java) 按来源分发。[Python](services/agent/job_agent/resume_agent.py) 按简历正文与规划版本缓存检索方向，复用匹配逻辑，显式关闭模型。 | 各来源独立记录状态。[招聘网站分页](services/agent/job_agent/board_collection.py) 在后续页失败时标记结果不完整，首轮失败不会填充演示数据。 |
 
-| 问题 | 实现 |
-|---|---|
-| 如何复用工作流？ | [LangGraph 搜索](services/agent/job_agent/workflow.py) 串联规划、检索、匹配三个节点。[简历驱动检索](services/agent/job_agent/resume_agent.py) 复用检索和排序逻辑，并按来源选择分页策略。 |
-| 如何解释排序？ | [硬条件](services/agent/job_agent/matching.py) 与 [evidence_v2 评分](services/agent/job_agent/assessment.py) 分开。部分招聘网站先对去重候选评分，再应用硬条件，单独记录评分数和保留数。方向优先级只影响排序和保留范围。 |
-| 模型能改分吗？ | [模型适配器](services/agent/job_agent/llm.py) 只接收简历与岗位描述。可选分析最多处理排序后的前两条。Pydantic 检查结构，原文比对检查引文，结论仍需人审。 |
-| 如何处理部分失败？ | [批次检索](services/agent/job_agent/board_collection.py) 在后续页失败时标记结果不完整。第一轮来源失败不以演示岗位填充。Java 服务保存任务与历史。 |
+**评分依据**来自[硬条件](services/agent/job_agent/matching.py)和[五维证据评估](services/agent/job_agent/assessment.py)。技能、职责、资历、领域、优先条件分别评估。智联和猎聘的自动检索先对去重候选评分，再应用硬条件，因此评分数可能大于保留数。详见[评分规则](docs/matching.md)。
 
 ## 项目结构与技术栈
 
@@ -73,6 +63,7 @@ flowchart LR
 | [apps/web](apps/web) | React、TypeScript、Vite，工作台和任务进度 |
 | [services/api](services/api) | Java、Spring Boot、JDBC，业务 API、持久化、调度和草稿去重 |
 | [services/agent](services/agent) | Python、FastAPI、LangGraph、Pydantic，来源适配、规则评分及可选模型解释 |
+| [services/browser](services/browser) / [浏览器扩展](apps/web/public/boss-extension) | 按来源使用的浏览器辅助脚本和用户配对扩展，运行环境与服务端分开 |
 | [services/mcp](services/mcp) / [services/boss-mcp](services/boss-mcp) | 独立的只读 MCP 工具，按来源配置 |
 | [scripts](scripts) / [docs](docs) | 开发、部署、验证脚本与设计记录 |
 
@@ -87,7 +78,7 @@ flowchart LR
 | `GET /api/searches/{id}/export.csv` | 导出历史结果 |
 | `POST /api/applications/drafts` | 创建草稿，状态为 `DRAFT_ONLY` |
 
-默认规则模式无需密钥。仅在允许向外部服务发送简历正文和岗位描述时，才为 Agent 进程配置 `LLM_CHAT_URL`、`LLM_API_KEY`、`LLM_MODEL` 并启用 `use_llm`。请勿提交真实简历、浏览器会话、数据库或密钥。工作台仅适合本机单用户使用。
+默认规则模式无需密钥。仅在允许向外部服务发送简历正文和岗位描述时，才为 Agent 进程配置 `LLM_CHAT_URL`、`LLM_API_KEY`、`LLM_MODEL` 并在单次搜索中启用 `use_llm`。请勿提交真实简历、浏览器会话、数据库或密钥。工作台仅适合本机单用户使用。
 
 ## 测试与验证
 

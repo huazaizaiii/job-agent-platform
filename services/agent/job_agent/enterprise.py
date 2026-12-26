@@ -8,6 +8,8 @@ import json
 import subprocess
 from pathlib import Path
 import httpx
+from .enterprise_errors import EnterpriseError
+from .enterprise_sessions import sessions
 from .models import Job
 from .matching import extract_skills
 from .xiaohongshu import XiaohongshuConnector
@@ -29,9 +31,6 @@ COMPANIES=[
  {"id":"microsoft","name":"微软","url":"https://apply.careers.microsoft.com/careers","adapter":"microsoft"}]
 REGISTRY={c["id"]:c for c in COMPANIES}
 CITY_EN={"上海":"Shanghai","北京":"Beijing","杭州":"Hangzhou","深圳":"Shenzhen"}
-class EnterpriseError(Exception):
-    def __init__(self,message,code="SOURCE_UNAVAILABLE"):
-        super().__init__(message);self.code=code
 
 class PlainText(HTMLParser):
     def __init__(self):super().__init__();self.parts=[]
@@ -115,6 +114,12 @@ def details(items,loader):
     with ThreadPoolExecutor(max_workers=3) as pool:
         return list(pool.map(loader,items[:10]))
 
+
+def probe_company(company_id: str) -> int:
+    """Verify with a fixed query, without loading a user resume."""
+    return len(EnterpriseConnector(company_id, "上海", "Java").search(["Java"]))
+
+
 class EnterpriseConnector:
     def __init__(self,company_id,city="上海",query=None):
         if company_id not in REGISTRY:raise EnterpriseError("企业不在已配置名单中。","UNKNOWN_COMPANY")
@@ -122,13 +127,11 @@ class EnterpriseConnector:
         self.source_total=None;self.source_cache_hit=False;self.source_notices=[]
         self.source_fetched_at=None
     def _read(self,method,url,**kwargs):
-        from .enterprise_sessions import sessions
         try:response=sessions.request(self.company,method,url,**kwargs)
         except Exception:
             raise EnterpriseError("企业浏览器会话请求失败，请检查登录窗口后重试。") from None
         return read(method,url,_response=response,**kwargs) if response is not None else read(method,url,**kwargs)
     def search(self,keywords):
-        from .enterprise_sessions import sessions
         try:
             jobs=self._search(keywords)
             sessions.update(self.company,"VERIFIED","本次岗位查询通过，会话有效性以每次查询为准。",len(jobs))

@@ -7,6 +7,8 @@ import signal
 import subprocess
 from threading import Lock
 
+from .enterprise_errors import EnterpriseError
+
 
 class BaiduBrowser:
     def __init__(self):
@@ -34,7 +36,6 @@ class BaiduBrowser:
             self._stop()
 
     def read(self, city, page):
-        from .enterprise import EnterpriseError
         with self.lock:
             try:
                 if (self.process is None or self.process.poll() is not None or

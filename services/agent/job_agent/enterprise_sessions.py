@@ -1,10 +1,13 @@
 """Local, user-opened careers sessions. No credentials leave the browser profile."""
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import RLock
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 import httpx
+
+from .enterprise_errors import EnterpriseError
 
 
 class CareerSessions:
@@ -107,21 +110,26 @@ class CareerSessions:
         except Exception:
             raise httpx.RequestError("企业浏览器会话请求失败",request=httpx.Request(method,url)) from None
 
-    def verify(self,company):
-        from .enterprise import EnterpriseConnector, EnterpriseError
+    def verify(self, company: dict, probe: Callable[[str], int]) -> dict:
+        company_id = company["id"]
         with self.lock:
-            if company["id"] in self.verifying:return self.state(company)
-            self.verifying.add(company["id"])
+            if company_id in self.verifying:
+                return self.state(company)
+            self.verifying.add(company_id)
         try:
-            self.update(company,"VERIFYING","正在用Java、上海验证真实查询，不读取简历。")
-            jobs=EnterpriseConnector(company["id"],"上海","Java").search(["Java"])
-            return self.update(company,"VERIFIED","本次岗位查询通过，可重新搜索匹配岗位；会话有效性以每次查询为准。",len(jobs))
+            self.update(company, "VERIFYING", "正在用Java、上海验证真实查询，不读取简历。")
+            count = probe(company_id)
+            return self.update(
+                company, "VERIFIED",
+                "本次岗位查询通过，可重新搜索匹配岗位；会话有效性以每次查询为准。", count,
+            )
         except EnterpriseError as error:
-            return self.update(company,error.code,str(error))
+            return self.update(company, error.code, str(error))
         except Exception:
-            return self.update(company,"SOURCE_UNAVAILABLE","查询验证失败，请检查官网状态后重试。")
+            return self.update(company, "SOURCE_UNAVAILABLE", "查询验证失败，请检查官网状态后重试。")
         finally:
-            with self.lock:self.verifying.discard(company["id"])
+            with self.lock:
+                self.verifying.discard(company_id)
 
 
-sessions=CareerSessions()
+sessions = CareerSessions()

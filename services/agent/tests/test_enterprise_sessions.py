@@ -2,7 +2,7 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 import httpx
 from job_agent.enterprise_sessions import CareerSessions
-from job_agent.enterprise import REGISTRY,EnterpriseError,EnterpriseConnector,read
+from job_agent.enterprise import REGISTRY, EnterpriseError, EnterpriseConnector, probe_company, read
 from job_agent.main import app
 
 
@@ -20,14 +20,14 @@ def test_verification_failure_replaces_previous_success(monkeypatch):
     sessions.update(company,"VERIFIED","ok",5)
     def fail(*args):raise EnterpriseError("官网要求登录","LOGIN_REQUIRED")
     monkeypatch.setattr(EnterpriseConnector,"search",fail)
-    state=sessions.verify(company)
+    state=sessions.verify(company, probe_company)
     assert state["status"]=="LOGIN_REQUIRED" and state["candidate_count"] is None
 
 
 def test_valid_empty_list_is_successful_query(monkeypatch):
     sessions=CareerSessions()
     monkeypatch.setattr(EnterpriseConnector,"search",lambda *args:[])
-    state=sessions.verify(REGISTRY["mihoyo"])
+    state=sessions.verify(REGISTRY["mihoyo"], probe_company)
     assert state["status"]=="VERIFIED" and state["candidate_count"]==0
 
 
@@ -83,3 +83,35 @@ def test_browser_login_redirect_reported_as_login_required():
     try:read('GET',REGISTRY['jd']['url'],_response=response,expect_json=False)
     except EnterpriseError as error:assert error.code=='LOGIN_REQUIRED'
     else:raise AssertionError('must require login')
+
+
+def test_verification_prevents_reentry_and_releases_after_exception():
+    sessions = CareerSessions()
+    company = REGISTRY["jd"]
+
+    observed = []
+
+    def failing_probe(identifier):
+        nested = sessions.verify(company, lambda _: 9)
+        observed.append((identifier, nested["status"]))
+        raise RuntimeError("unavailable")
+
+    failed = sessions.verify(company, failing_probe)
+    assert observed == [("jd", "VERIFYING")]
+    assert failed["status"] == "SOURCE_UNAVAILABLE"
+    assert sessions.verify(company, lambda _: 2)["candidate_count"] == 2
+
+
+def test_verify_route_probes_with_fixed_keywords(monkeypatch):
+    calls = []
+
+    def search(connector, keywords):
+        calls.append((connector.company["id"], connector.city, connector.query, keywords))
+        return []
+
+    monkeypatch.setattr(EnterpriseConnector, "search", search)
+    response = TestClient(app).post("/enterprise-connections/mihoyo/verify")
+    assert response.status_code == 200
+    assert response.json()["status"] == "VERIFIED"
+    assert response.json()["candidate_count"] == 0
+    assert calls == [("mihoyo", "上海", "Java", ["Java"])]

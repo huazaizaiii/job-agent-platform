@@ -1,20 +1,27 @@
 # 架构与决策依据
 
+[项目首页](../README.md) · [接口](api.md) · [运行手册](operations.md)
+
 ## 当前请求路径
 
-```mermaid
-flowchart LR
-    Web[React 工作台] -->|/api| API[Spring Boot]
-    API --> Catalog[岗位库与采集任务]
-    Catalog --> DB[(本机 H2)]
-    API --> Store[简历、搜索历史与草稿]
-    Store --> DB
-    Catalog <-->|已配对的采集通道| Chrome[Chrome 扩展]
-    API -->|内部 HTTP| Agent[FastAPI]
-    Agent --> Sources[来源适配]
-    Agent --> Flow[搜索规划与规则匹配]
-    Flow --> Evidence[要求证据与评分]
-```
+![工作台和 Java API、Python Agent、H2 与 MySQL 的关系](diagrams/architecture.svg)
+
+[单次搜索与简历批次对照图](diagrams/flow.svg) 展示两条不同的调用路径。Java 是前端唯一的业务入口，内部 FastAPI 的路径没有 `/api` 前缀。
+
+| 场景 | Java 入口与状态归属 | Python 执行路径 |
+|---|---|---|
+| 单次搜索 | [ApiController](../services/api/src/main/java/dev/jobagent/web/ApiController.java) → [SearchService.search](../services/api/src/main/java/dev/jobagent/search/SearchService.java) | `POST /search` → [workflow.py](../services/agent/job_agent/workflow.py) 中的 LangGraph。完成排序后才可追加模型解释 |
+| 简历批次 | [EnterpriseSearchService.startAuto](../services/api/src/main/java/dev/jobagent/search/EnterpriseSearchService.java) 分发请求，`SearchService.searchAuto` 保存各来源结果 | `POST /resume-agent/search` → [resume_agent.py](../services/agent/job_agent/resume_agent.py)。复用匹配函数，强制关闭模型解释，不执行整张单次搜索图 |
+| 企业目录采集 | [EnterpriseCollector](../services/api/src/main/java/dev/jobagent/enterprise/EnterpriseCollector.java) 在主库保存链接和任务快照，[EnterpriseJobs](../services/api/src/main/java/dev/jobagent/enterprise/EnterpriseJobs.java) 将岗位、分页与类别写入独立 MySQL | [enterprise_catalog.py](../services/agent/job_agent/enterprise_catalog.py) 根据企业注册表读取页面 |
+| BOSS 岗位库 | [扩展](../apps/web/public/boss-extension) 经 WebSocket 连接 [Java 桥接入口](../services/api/src/main/java/dev/jobagent/boss/BossWebSocketConfig.java)，任务与岗位由 Java 持有 | 不依赖 LangGraph 搜索图，外部登录由用户完成 |
+
+## 模块与依赖方向
+
+仓库按运行单元分为工作台、业务 API、Agent 和辅助工具。前端按功能归档，Java 在 [dev.jobagent 根包](../services/api/src/main/java/dev/jobagent/JobApiApplication.java) 下按业务组织，符合 [Spring Boot 的根包建议](https://docs.spring.io/spring-boot/reference/using/structuring-your-code.html)。Python 包与测试并列，拥有独立的 [pyproject.toml](../services/agent/pyproject.toml)。
+
+**企业来源适配。** [路由](../services/agent/job_agent/routes/sources.py) 将固定验证查询 `probe_company` 传给 [CareerSessions.verify](../services/agent/job_agent/enterprise_sessions.py)。会话层只负责并发保护和状态变更，不再反向导入连接器。[浏览器适配](../services/agent/job_agent/baidu_browser.py) 与连接器共同依赖 [EnterpriseError](../services/agent/job_agent/enterprise_errors.py)。[依赖检查](../services/agent/tests/test_architecture.py) 扫描函数内的延迟导入，防止循环再次出现。
+
+**维护重点。** [BossCollectorService](../services/api/src/main/java/dev/jobagent/boss/BossCollectorService.java) 同时管理任务状态、浏览器步骤和页面持久化。后续可优先提取页面写入逻辑，并保留现有同步与事务边界。拆分前用 [BossCollectorTest](../services/api/src/test/java/dev/jobagent/boss/BossCollectorTest.java) 验证停止、续采和重复提交行为。新增来源也应集中维护 Java 的来源校验、Python 路由与前端类型之间的契约。
 
 | 层次 | 入口与模块 | 职责 |
 | --- | --- | --- |
