@@ -1,0 +1,74 @@
+# Keep the project name of the existing standalone enterprise MySQL deployment.
+name: jobspace-enterprise
+include:
+  - compose.enterprise.yaml
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  agent:
+    <<: *service
+    init: true
+    environment:
+      GREENHOUSE_BOARD: ${GREENHOUSE_BOARD:-canonical}
+      LLM_CHAT_URL: ${LLM_CHAT_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      JOBSPACE_API_URL: http://api:8080
+      JOBSPACE_CHROMIUM: /usr/bin/chromium-headless-shell
+    volumes:
+      - ./.local/docker-agent:/app/.local
+    build:
+      context: .
+      dockerfile: services/agent/Dockerfile
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  api:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    environment:
+      ENTERPRISE_MYSQL_URL: "jdbc:mysql://mysql:3306/jobspace_enterprise?sslMode=REQUIRED&connectTimeout=3000&socketTimeout=15000"
+      ENTERPRISE_MYSQL_USER: jobspace
+      ENTERPRISE_MYSQL_PASSWORD: ${ENTERPRISE_MYSQL_PASSWORD:?use bash scripts/docker.sh}
+      API_BIND_ADDRESS: 0.0.0.0
+      AGENT_BASE_URL: http://agent:8001
+      TZ: Asia/Shanghai
+    volumes:
+      - ./services/api/data:/app/data
+    ports: ["127.0.0.1:8080:8080"]
+    stop_grace_period: 45s
+    depends_on:
+      mysql:
+        condition: service_healthy
+      agent:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /api/health HTTP/1.0\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  web:
+    <<: *service
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports: ["127.0.0.1:${WEB_PORT:-15173}:80"]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

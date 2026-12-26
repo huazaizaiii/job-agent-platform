@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "jobspace-boss": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/job-agent-platform/services/boss-mcp/server.mjs"
+      ],
+      "env": {
+        "JOBSPACE_API_URL": "http://127.0.0.1:8080"
+      }
+    }
+  }
+}

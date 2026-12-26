@@ -1,0 +1,24 @@
+services:
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "127.0.0.1:${ENTERPRISE_MYSQL_PORT:-13316}:3306"
+    environment:
+      MYSQL_DATABASE: jobspace_enterprise
+      MYSQL_USER: jobspace
+      MYSQL_PASSWORD: ${ENTERPRISE_MYSQL_PASSWORD:?run scripts/enterprise-mysql.sh}
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root
+    secrets: [mysql_root]
+    volumes:
+      - enterprise-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -u$$MYSQL_USER -D$$MYSQL_DATABASE -h127.0.0.1 -e 'SELECT 1' >/dev/null"]
+      interval: 3s
+      timeout: 4s
+      retries: 35
+    restart: unless-stopped
+volumes:
+  enterprise-data:
+secrets:
+  mysql_root:
+    file: ./.local/enterprise-mysql.root

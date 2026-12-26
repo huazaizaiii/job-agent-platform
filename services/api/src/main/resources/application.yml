@@ -1,0 +1,18 @@
+server:
+  address: ${API_BIND_ADDRESS:127.0.0.1}
+  port: ${API_PORT:8080}
+  error:
+    include-message: never
+agent:
+  base-url: ${AGENT_BASE_URL:http://127.0.0.1:8001}
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:file:./data/jobagent}
+    username: ${DATABASE_USER:sa}
+    password: ${DATABASE_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  application:
+    name: job-agent-api

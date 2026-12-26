@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "JobSpace · 招聘平台同步",
+  "version": "0.13.6",
+  "description": "同步BOSS职位页面的搜索、滚动加载和详情，在JobSpace本地筛选，不读取聊天或导出Cookie。",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8080/*",
+    "https://www.zhipin.com/*",
+    "https://www.zhaopin.com/*",
+    "https://jobs.zhaopin.com/*",
+    "https://www.liepin.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "连接 BOSS 职位搜索"
+  },
+  "minimum_chrome_version": "116",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}
