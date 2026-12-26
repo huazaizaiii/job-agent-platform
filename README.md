@@ -1,98 +1,121 @@
-# Job Agent Platform · 简历与岗位匹配工作台
+# Job Agent Platform · 岗位采集与调度工作台
 
-把岗位要求与简历原文逐条对照，区分已有实践、仅提及关键词和缺少依据的要求。可保存历史、导出 CSV、生成投递草稿。**工作台仅供本机单用户使用，投递由用户完成。**
+在本机维护两套岗位库。**BOSS 直聘**按企业采集职位，**企业联合搜索**按官网类别和城市跟踪岗位，**定时任务**复用两套采集器。页面关闭后，已启动的任务仍由 Java 服务管理。
 
-[快速启动](#快速启动) · [模拟搜索](#用虚构数据验证一次搜索) · [检索流程](#检索流程) · [接口文档](docs/api.md) · [运行手册](docs/operations.md) · [迭代记录](docs/roadmap.md)
+[系统架构](#系统架构) · [快速启动](#快速启动) · [BOSS 直聘](#boss-直聘) · [企业联合搜索](#企业联合搜索) · [定时任务](#定时任务) · [源码走读](docs/architecture.md) · [接口文档](docs/api.md)
 
 ## 系统架构
 
-![工作台通过 Java API 管理任务，Python 负责规划和匹配。H2 保存主业务状态，MySQL 保存企业官网岗位。](docs/diagrams/architecture.svg)
+![React 三个页面调用 Spring Boot。BOSS 采集器通过 WebSocket 连接 Chrome 扩展，官网采集器通过 HTTP 调用 FastAPI。Java 负责调度和持久化。](docs/diagrams/architecture.svg)
 
-**Java 管理任务与数据，Python 负责检索与评分。** React 工作台只访问 Java 的 `/api`。浏览器扩展通过本机通道配对，MCP 工具按需启动。图中虚线代表可选的外部访问，使用虚构数据演示时无需登录招聘网站。
+| 页面 | 采集或调度方式 | 数据归属 |
+|---|---|---|
+| [BOSS 直聘](#boss-直聘) | 已配对的 Chrome 扩展读取用户登录的官网页面 | H2 中的企业目录、查询链接、分页记录和岗位 |
+| [企业联合搜索](#企业联合搜索) | Java 按企业逐页调用 Python 官网适配器 | H2 保存链接与任务快照，MySQL 保存岗位、分页回执和官网类别 |
+| [定时任务](#定时任务) | Spring 在本机检查到期计划，按平台调用对应采集器 | H2 保存计划和运行历史，采集结果仍归对应岗位库 |
 
-- **简历与任务**。支持 PDF、DOCX 和 TXT。[简历服务](services/api/src/main/java/dev/jobagent/resume/ResumeService.java) 保存版本，[搜索服务](services/api/src/main/java/dev/jobagent/search/SearchService.java) 保存本次文本快照与结果。
-- **企业岗位库**。[采集任务](services/api/src/main/java/dev/jobagent/enterprise/EnterpriseCollector.java) 按企业和页码续采。任务状态保存在主库，[企业岗位库](services/api/src/main/java/dev/jobagent/enterprise/EnterpriseJobs.java) 使用独立 MySQL 连接池保存岗位、分页记录和类别。
-- **投递边界**。[DraftService](services/api/src/main/java/dev/jobagent/application/DraftService.java) 校验岗位属于本次搜索，按岗位 ID 跨搜索去重。状态固定为 `DRAFT_ONLY`。
+### 手动采集与定时执行
 
-[模块依赖与维护边界](docs/architecture.md#模块与依赖方向) · [来源接入状态](docs/enterprise-search.md)
+![手动操作直接启动页面对应的采集器。计划执行先检查平台是否空闲，再复用同一采集器并记录进度。](docs/diagrams/flow.svg)
+
+**首次使用建议先手动跑通一家企业。** 确认岗位库能读到结果，再在定时任务中选择该平台。调度器不会代替用户登录，也不会补齐尚未配置的企业目录或链接。
 
 ## 快速启动
 
-安装 Docker 和支持 `include` 的 Docker Compose。在独立的本机环境中运行以下命令。
+准备 Docker 和支持 `include` 的 Docker Compose，在仓库根目录启动本地服务。
 
 ```bash
 git clone https://github.com/huazaizaiii/job-agent-platform.git
 cd job-agent-platform
 bash scripts/docker.sh
+bash scripts/docker.sh ps
 ```
 
-打开 [工作台](http://127.0.0.1:15173)。首次启动会配置 MySQL 8.4、Java API、Python Agent 和 Nginx。首页为 BOSS 岗位库，新库可能为空。用下方演示验证搜索，无需平台账号和模型密钥。用 `bash scripts/docker.sh stop` 停止服务并保留数据。
-
-也可以准备 JDK 21、Python 3.11+ 和 Node.js 22.12+，在仓库根目录运行 `bash scripts/dev.sh`，访问 [开发页面](http://127.0.0.1:5173)。两种模式共用本地 H2 文件，不能同时启动。独立企业岗位库需要另行配置 MySQL，详见[运行手册](docs/operations.md)。
-
-## 用虚构数据验证一次搜索
+打开 [本机工作台](http://127.0.0.1:15173)。首次启动会配置 Nginx、Java API、Python 服务和 MySQL 8.4。下面的只读请求可以检查服务、任务状态和计划列表，不会启动采集。
 
 ```bash
-curl -s http://127.0.0.1:15173/api/searches \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "resume_text":"Java 后端开发八年，使用 Spark、SQL、Flink、Kafka、Airflow 建设数据平台。",
-    "keywords":[], "city":"上海", "salary_upper_min_k":50,
-    "include_negotiable":true, "exclude_agencies":true,
-    "exclude_unknown_recruiters":true, "experience_years":8
-  }'
+base=http://127.0.0.1:15173/api
+curl -s "$base/health"
+curl -s "$base/boss/collector/browser"
+curl -s "$base/enterprise/catalog/task"
+curl -s "$base/schedules"
 ```
 
-开发模式把端口改为 5173。上例使用默认演示来源，返回 `mode=demo_rules` 和 4 条虚构岗位。薪资上限恰好 50K 的岗位符合门槛，面议由开关单独控制。打开 `result.matches[].requirements` 查看单项依据，`result.trace` 查看执行步骤。演示搜索会写入本地历史。
+使用 `bash scripts/docker.sh stop` 停止服务并保留数据。本机开发可用 JDK 21、Python 3.11+ 和 Node.js 22.12+ 运行 `bash scripts/dev.sh`。开发模式访问 [5173 端口](http://127.0.0.1:5173)，企业库需另配 MySQL。两种模式共享 H2 文件，不能同时运行。详见[运行手册](docs/operations.md)。
 
-## 检索流程
+## BOSS 直聘
 
-![单次搜索使用 LangGraph，可选模型解释。自动批次按来源并发调度，复用评分逻辑并关闭模型。](docs/diagrams/flow.svg)
+[打开本机页面](http://127.0.0.1:15173/#boss) · [功能架构图](docs/diagrams/boss-architecture.svg) · [执行流程图](docs/diagrams/boss-flow.svg) · [源码与接口](docs/architecture.md#boss-直聘)
 
-| 路径 | 入口与执行方式 | 失败时的行为 |
-|---|---|---|
-| 单次搜索 | [LangGraph](services/agent/job_agent/workflow.py) 串联规划、检索、匹配。可选模型仅补充排序后的前两条。 | [模型适配器](services/agent/job_agent/llm.py) 校验结构并逐条比对原文，失败时保留规则解释，不改变分数。 |
-| 简历驱动批次 | [Java 调度](services/api/src/main/java/dev/jobagent/search/EnterpriseSearchService.java) 按来源分发。[Python](services/agent/job_agent/resume_agent.py) 按简历正文与规划版本缓存检索方向，复用匹配逻辑，显式关闭模型。 | 各来源独立记录状态。[招聘网站分页](services/agent/job_agent/board_collection.py) 在后续页失败时标记结果不完整，首轮失败不会填充演示数据。 |
+### 页面功能与组件
 
-**评分依据**来自[硬条件](services/agent/job_agent/matching.py)和[五维证据评估](services/agent/job_agent/assessment.py)。技能、职责、资历、领域、优先条件分别评估。智联和猎聘的自动检索先对去重候选评分，再应用硬条件，因此评分数可能大于保留数。详见[评分规则](docs/matching.md)。
+![查询企业、采集控制和岗位管理三个功能分别对应查询链接、Java 采集服务、目录读取和浏览器桥接。](docs/diagrams/boss-architecture.svg)
 
-## 项目结构与技术栈
+- **查询企业**　在 Chrome 加载[仓库内扩展](apps/web/public/boss-extension)，完成配对并登录官网。按公司规模分三批查询，每批读取当前页，保存核验后的企业查询链接。
+- **采集岗位**　选择企业范围，设置城市、薪资、职位关键词及可选的详情关键词。采集范围决定读取哪些企业，岗位库中的筛选只影响已有记录的展示。
+- **查看岗位**　按首次入库日期查看新增趋势，按企业、HR 或关键词筛选。默认展示摘要，按需补全详情。回收站支持批量恢复，恢复后保留首次入库日期。
 
-| 路径 | 职责 |
+### 从企业目录到岗位入库
+
+![扩展返回页面后核验指纹和筛选条件。成功则在 H2 保存岗位和进度，继续读取下一页或下一家，受阻时保留断点。](docs/diagrams/boss-flow.svg)
+
+Java 通过 `/api/boss/bridge` 与扩展双向通信。读取步骤不依赖 Python 官网适配器。遇到登录验证、异常页面或重复分页时，先检查官网状态和已保存的页码。**暂停**保留续采位置，**停止**结束本轮并保留已入库数据。详见[采集范围与续采](docs/operations.md#boss-采集范围与续采)。
+
+## 企业联合搜索
+
+[打开本机页面](http://127.0.0.1:15173/#enterprise) · [功能架构图](docs/diagrams/enterprise-architecture.svg) · [执行流程图](docs/diagrams/enterprise-flow.svg) · [源码与接口](docs/architecture.md#企业联合搜索)
+
+### 官网链接、批次与岗位库
+
+![企业联合搜索通过 Java 管理链接、任务和岗位，FastAPI 读取企业官网，H2 与 MySQL 各自保存任务和数据。](docs/diagrams/enterprise-architecture.svg)
+
+1. 选择城市和企业类别，按需同步官网类别，生成并保存招聘链接。预览只读取一页，不写入岗位库。
+2. 勾选已适配的企业，设置每家企业本批最多读取的页数。设为 `0` 表示读取至末页。启动时校验链接版本，过期后需要刷新重选。
+3. 在岗位库按企业、日期和关键词查询。页面默认按官网发布日期排序，新增统计按首次入库日计算。两个日期可能不同。
+
+### 逐页提交与断点恢复
+
+![先查任务、企业和页码对应的 MySQL 回执。缺失时读取官网并提交岗位和回执，已有回执时直接恢复 H2 进度。](docs/diagrams/enterprise-flow.svg)
+
+**如果 MySQL 已提交，Java 却在保存进度前退出怎么办？** 续采时先查该页回执，用其中的下一页偏移量恢复 H2 快照，避免重复请求和写入。单家官网读取失败会保留页码，其他企业可以继续。达到批次上限可按原大小续采，或选择继续至末页。
+
+## 定时任务
+
+[打开本机页面](http://127.0.0.1:15173/#schedules) · [功能架构图](docs/diagrams/schedule-architecture.svg) · [执行流程图](docs/diagrams/schedule-flow.svg) · [源码与接口](docs/architecture.md#定时任务)
+
+### 计划与执行器
+
+![计划编辑、运行控制和记录查询通过 ScheduleController 进入 ScheduleService。ScheduleRunner 复用采集器，计划和运行历史写入 H2。](docs/diagrams/schedule-architecture.svg)
+
+| 配置项 | 执行规则 |
 |---|---|
-| [apps/web](apps/web) | React、TypeScript、Vite，工作台和任务进度 |
-| [services/api](services/api) | Java、Spring Boot、JDBC，业务 API、持久化、调度和草稿去重 |
-| [services/agent](services/agent) | Python、FastAPI、LangGraph、Pydantic，来源适配、规则评分及可选模型解释 |
-| [services/browser](services/browser) / [浏览器扩展](apps/web/public/boss-extension) | 按来源使用的浏览器辅助脚本和用户配对扩展，运行环境与服务端分开 |
-| [services/mcp](services/mcp) / [services/boss-mcp](services/boss-mcp) | 独立的只读 MCP 工具，按来源配置 |
-| [scripts](scripts) / [docs](docs) | 开发、部署、验证脚本与设计记录 |
+| 触发时间 | 仅手动、每天、工作日或自定义 Cron，按北京时间执行。例如 `0 9 * * MON-FRI` 表示工作日上午 9 点 |
+| BOSS 直聘 | 先完成企业查询。执行时复用目录，要求已登录且扩展在线 |
+| 企业联合搜索 | 计划保存选中的企业 ID，新一轮使用最新已保存的官网链接，按企业采至末页 |
+| 历史与控制 | 每个计划最多保留 10 次运行记录。关闭开关只阻止后续触发，需要结束当前采集时使用停止操作 |
 
-## API 与配置
+### 到期触发、互斥与恢复
 
-| 接口 | 用途 |
+![到期或手动运行先检查平台占用。空闲时先登记运行记录，再启动或恢复采集器。服务重启标记中断，保留可用断点。](docs/diagrams/schedule-flow.svg)
+
+调度检查由 Java 服务执行，页面只轮询进度。同一平台已有计划运行时，手动触发会收到冲突提示，定时触发不会排队补跑。重启后计算下一次执行时间。**继续采集**沿用有效断点，**重新运行**从头开始。
+
+## 代码与验证
+
+| 入口 | 主要职责 |
 |---|---|
-| `GET /api/health` | 检查业务 API |
-| `POST /api/searches` | 执行单次搜索 |
-| `POST /api/resume-agent/plan` | 生成检索方向和关键词 |
-| `POST /api/resume-agent/searches` | 发起多来源批次，查看[检索范围](docs/resume-agent.md) |
-| `GET /api/searches/{id}/export.csv` | 导出历史结果 |
-| `POST /api/applications/drafts` | 创建草稿，状态为 `DRAFT_ONLY` |
+| [React 页面](apps/web/src/features) · [Chrome 扩展](apps/web/public/boss-extension) | 页面状态、查询过滤、任务轮询与浏览器交互 |
+| [Spring Boot](services/api/src/main/java/dev/jobagent) | API、执行器、事务、任务快照、两套岗位库 |
+| [FastAPI 来源路由](services/agent/job_agent/routes/sources.py) · [浏览器辅助脚本](services/browser) | 企业官网类别、链接生成、页面读取和结果标准化 |
+| [运行手册](docs/operations.md) · [架构与源码](docs/architecture.md) | 启动、操作、数据边界、异常恢复和测试入口 |
 
-默认规则模式无需密钥。仅在允许向外部服务发送简历正文和岗位描述时，才为 Agent 进程配置 `LLM_CHAT_URL`、`LLM_API_KEY`、`LLM_MODEL` 并在单次搜索中启用 `use_llm`。请勿提交真实简历、浏览器会话、数据库或密钥。工作台仅适合本机单用户使用。
-
-## 测试与验证
-
-在开发环境装好依赖后，从仓库根目录执行。三层联调需要先启动工作台，建议使用独立测试库。
+安装开发依赖后，在仓库根目录运行以下检查。外部官网可用性、账号登录和实际采集结果需要在授权环境单独确认。
 
 ```bash
-(cd services/agent && .venv/bin/python -m pytest -q)
-(cd services/api && bash ../../scripts/mvn.sh test)
+(cd services/api && bash ../../scripts/mvn.sh -Dtest=BossCollectorTest,EnterpriseCatalogTest,ScheduleTest test)
+(cd services/agent && .venv/bin/python -m pytest -q tests/test_enterprise_catalog.py)
+(cd services/browser && node --test public-jobs.test.cjs test/boss-collector.test.cjs)
 (cd apps/web && npm run build)
-python3 scripts/smoke.py  # Docker 模式使用 SMOKE_PORT=15173
 ```
 
-[三层测试](scripts/smoke.py) 通过前端代理调用 Java 和 Python 服务，检查演示搜索、重复保存草稿、历史读取和 CSV 行数。测试不会向招聘平台投递。自动化用例无法证明外部站点持续可用或评分能预测录用率。
-
-## 使用边界与参与开发
-
-招聘平台可能要求登录、授权或人工验证。请在获准的范围内使用，薪资未披露、身份未知、猎头分别处理。后续重点是来源契约测试和匹配误差分析。提交变更请使用合成样例，修改接口时同步前端类型、接口文档和边界测试。仓库暂未指定开源许可证。
+工作台面向本机单用户。请仅在获准的范围内使用，登录和验证由用户在官网完成。请勿提交账号凭据、浏览器会话和本地数据库。仓库暂未指定开源许可证。

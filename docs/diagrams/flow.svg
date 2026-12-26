@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 461" width="1000" height="461" role="img" aria-labelledby="name desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
-<title id="name">JOB AGENT · 检索流程  /  单次查询与自动批次</title><desc id="desc">单次搜索执行 LangGraph，排序后可选模型补充。简历驱动批次按来源调度，复用评分逻辑，禁用模型。Java 保存结果。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 464" width="1000" height="464" role="img" aria-labelledby="name desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="name">JOB AGENT · 任务入口  /  手动操作与计划执行如何汇合</title><desc id="desc">手动操作直接调用相应采集器。到期计划先按平台判断能否执行，再复用同一采集器。状态和结果由页面分别读取。</desc>
 <defs>
 <marker id="std" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#57718E"/></marker>
 <marker id="sub" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#5248AA"/></marker>
 <marker id="warn" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#A14612"/></marker>
 </defs>
-<rect x="1" y="1" width="998" height="459" rx="18" fill="#F6F9FD" stroke="#D3DFEC" stroke-width="1.5"/>
+<rect x="1" y="1" width="998" height="462" rx="18" fill="#F6F9FD" stroke="#D3DFEC" stroke-width="1.5"/>
 <path d="M0 18Q0 0 18 0H982Q1000 0 1000 18V72H0Z" fill="#242B55"/>
 <path d="M610 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.08"/>
 <path d="M623 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.10"/>
@@ -18,49 +18,67 @@
 <path d="M714 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.26"/>
 <rect x="24" y="15" width="42" height="42" rx="11" fill="#D9D5FF" stroke="none" stroke-width="1.5"/>
 <path transform="translate(32 23) scale(1.083)" d="M2 7h20v13H2zM8 7V4h8v3M2 11l10 3 10-3M12 12v4" fill="none" stroke="#242B55" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
-<text x="82" y="45" text-anchor="start" fill="#FFFFFF" font-size="25" font-weight="700" letter-spacing="0">检索流程  /  单次查询与自动批次</text>
+<text x="82" y="45" text-anchor="start" fill="#FFFFFF" font-size="25" font-weight="700" letter-spacing="0">任务入口  /  手动操作与计划执行如何汇合</text>
 <text x="972" y="43" text-anchor="end" fill="#D9D5FF" font-size="16" font-weight="700" letter-spacing="1.4">JOB AGENT   /   02</text>
-<text x="26" y="106" text-anchor="start" fill="#242B55" font-size="18" font-weight="700" letter-spacing="0">单次搜索    /api/searches</text>
-<text x="972" y="106" text-anchor="end" fill="#5248AA" font-size="17" font-weight="600" letter-spacing="0">示例：虚构岗位</text>
-<text x="26" y="297" text-anchor="start" fill="#242B55" font-size="18" font-weight="700" letter-spacing="0">简历驱动批次    /api/resume-agent/searches</text>
-<text x="972" y="297" text-anchor="end" fill="#5248AA" font-size="17" font-weight="600" letter-spacing="0">按来源记录成败</text>
-<rect x="24" y="124" width="212" height="116" rx="14" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
-<text x="40" y="151" text-anchor="start" fill="#5248AA" font-size="16" font-weight="700" letter-spacing="0">01   LangGraph</text>
-<text x="40" y="184" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">规划与检索</text>
-<text x="40" y="215" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">plan → collect</text>
-<rect x="271" y="124" width="212" height="116" rx="14" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
-<text x="287" y="151" text-anchor="start" fill="#5248AA" font-size="16" font-weight="700" letter-spacing="0">02   规则匹配</text>
-<text x="287" y="184" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">硬条件与证据评分</text>
-<text x="287" y="215" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">filter_and_rank</text>
-<path d="M237 182h31" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<rect x="517" y="124" width="212" height="116" rx="14" fill="#F1F0FF" stroke="#C1BBEF" stroke-width="1.5"/>
-<text x="533" y="151" text-anchor="start" fill="#5248AA" font-size="16" font-weight="700" letter-spacing="0">03   可选</text>
-<text x="533" y="184" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">模型补充前两条</text>
-<text x="533" y="215" text-anchor="start" fill="#242B55" font-size="17" font-weight="500" letter-spacing="0">引文无效保留原解释</text>
-<path d="M483 182h31" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<rect x="764" y="124" width="212" height="116" rx="14" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
-<text x="780" y="151" text-anchor="start" fill="#5248AA" font-size="16" font-weight="700" letter-spacing="0">04   Java</text>
-<text x="780" y="184" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">保存搜索结果</text>
-<text x="780" y="215" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">可另行创建草稿</text>
-<path d="M730 182h31" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<rect x="24" y="317" width="212" height="116" rx="14" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
-<text x="40" y="344" text-anchor="start" fill="#5248AA" font-size="16" font-weight="700" letter-spacing="0">01   Java</text>
-<text x="40" y="377" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">按来源分发任务</text>
-<text x="40" y="408" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">各来源独立执行</text>
-<rect x="271" y="317" width="212" height="116" rx="14" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
-<text x="287" y="344" text-anchor="start" fill="#5248AA" font-size="16" font-weight="700" letter-spacing="0">02   Python</text>
-<text x="287" y="377" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">规划与多词检索</text>
-<text x="287" y="408" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">分页预算、岗位去重</text>
-<path d="M237 375h31" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<rect x="517" y="317" width="212" height="116" rx="14" fill="#F1F0FF" stroke="#C1BBEF" stroke-width="1.5"/>
-<text x="533" y="344" text-anchor="start" fill="#5248AA" font-size="16" font-weight="700" letter-spacing="0">03   规则匹配</text>
-<text x="533" y="377" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">复用证据评分</text>
-<text x="533" y="408" text-anchor="start" fill="#242B55" font-size="17" font-weight="500" letter-spacing="0">自动批次禁用模型</text>
-<path d="M483 375h31" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<rect x="764" y="317" width="212" height="116" rx="14" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
-<text x="780" y="344" text-anchor="start" fill="#5248AA" font-size="16" font-weight="700" letter-spacing="0">04   Java</text>
-<text x="780" y="377" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">逐来源保存结果</text>
-<text x="780" y="408" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">更新批次进度</text>
-<path d="M730 375h31" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<path d="M24 261H976" stroke="#CCD8E8" stroke-width="1.5" stroke-dasharray="5 5"/>
+<g>
+<rect x="28.0" y="100.0" width="274" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="165" y="135" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">页面启动采集</text>
+<text x="165" y="160" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">选择范围，提交采集请求</text>
+</g>
+<g>
+<rect x="370.0" y="100.0" width="260" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="500" y="135" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">计划到期或立即执行</text>
+<text x="500" y="160" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">ScheduleService</text>
+</g>
+<g>
+<rect x="702.0" y="100.0" width="266" height="78" rx="12" fill="#FFF3E6" stroke="#E9BE8F" stroke-width="1.5"/>
+<text x="835" y="135" text-anchor="middle" fill="#A14612" font-size="20" font-weight="700" letter-spacing="0">同平台已有运行任务</text>
+<text x="835" y="160" text-anchor="middle" fill="#773D10" font-size="17" font-weight="500" letter-spacing="0">手动冲突或计划跳过</text>
+</g>
+<path d="M630 139H700" fill="none" stroke="#A14612" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#warn)"/>
+<text x="666" y="129" text-anchor="middle" fill="#A14612" font-size="16" font-weight="600" letter-spacing="0">忙</text>
+<g>
+<rect x="370.0" y="228.0" width="260" height="78" rx="12" fill="#5248AA" stroke="#5248AA" stroke-width="1.5"/>
+<text x="500" y="263" text-anchor="middle" fill="white" font-size="20" font-weight="700" letter-spacing="0">按平台分发</text>
+<text x="500" y="288" text-anchor="middle" fill="white" font-size="17" font-weight="500" letter-spacing="0">ScheduleRunner</text>
+</g>
+<path d="M500 178V226" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="538" y="208" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">空闲</text>
+<g>
+<rect x="28.0" y="228.0" width="274" height="78" rx="12" fill="#F1F0FF" stroke="#C1BBEF" stroke-width="1.5"/>
+<text x="165" y="263" text-anchor="middle" fill="#242B55" font-size="20" font-weight="700" letter-spacing="0">BOSS 采集器</text>
+<text x="165" y="288" text-anchor="middle" fill="#242B55" font-size="17" font-weight="500" letter-spacing="0">复用已完成的企业目录</text>
+</g>
+<g>
+<rect x="702.0" y="228.0" width="266" height="78" rx="12" fill="#F1F0FF" stroke="#C1BBEF" stroke-width="1.5"/>
+<text x="835" y="263" text-anchor="middle" fill="#242B55" font-size="20" font-weight="700" letter-spacing="0">企业官网采集器</text>
+<text x="835" y="288" text-anchor="middle" fill="#242B55" font-size="17" font-weight="500" letter-spacing="0">复用已保存的企业链接</text>
+</g>
+<path d="M165 178V226" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="207" y="208" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">BOSS</text>
+<path d="M303 139H335V87H988V206H835V226" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="910" y="198" text-anchor="middle" fill="#425975" font-size="15" font-weight="600" letter-spacing="0">企业官网</text>
+<path d="M370 267H304" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<path d="M630 267H700" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<g>
+<rect x="28.0" y="362.0" width="274" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="165" y="397" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">H2 岗位库</text>
+<text x="165" y="422" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">按企业、日期和 HR 查看</text>
+</g>
+<g>
+<rect x="370.0" y="362.0" width="260" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="500" y="397" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">计划记录</text>
+<text x="500" y="422" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">状态、页数与本次新增量</text>
+</g>
+<g>
+<rect x="702.0" y="362.0" width="266" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="835" y="397" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">MySQL 岗位库</text>
+<text x="835" y="422" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">按企业、日期和关键词查询</text>
+</g>
+<path d="M165 306V360" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="202" y="339" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">保存</text>
+<path d="M835 306V360" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="891" y="339" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">逐页提交</text>
+<path d="M500 306V360" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="585" y="339" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">调度服务跟踪进度</text>
 </svg>

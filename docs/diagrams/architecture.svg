@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 441" width="1000" height="441" role="img" aria-labelledby="name desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
-<title id="name">JOB AGENT · 系统架构  /  搜索、匹配与数据归属</title><desc id="desc">工作台和扩展访问 Java API。Java 持有业务状态，调用 Python 做检索与匹配。主库 H2 与独立的企业岗位库分离。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 649" width="1000" height="649" role="img" aria-labelledby="name desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="name">JOB AGENT · 系统架构  /  两条采集通道，一个调度入口</title><desc id="desc">三个 React 页面通过 Java API 管理任务。调度器复用两个采集器。BOSS 通过 Chrome 扩展读取，企业官网由 Python 适配。H2 保存主状态，MySQL 存储企业岗位。</desc>
 <defs>
 <marker id="std" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#57718E"/></marker>
 <marker id="sub" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#5248AA"/></marker>
 <marker id="warn" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#A14612"/></marker>
 </defs>
-<rect x="1" y="1" width="998" height="439" rx="18" fill="#F6F9FD" stroke="#D3DFEC" stroke-width="1.5"/>
+<rect x="1" y="1" width="998" height="647" rx="18" fill="#F6F9FD" stroke="#D3DFEC" stroke-width="1.5"/>
 <path d="M0 18Q0 0 18 0H982Q1000 0 1000 18V72H0Z" fill="#242B55"/>
 <path d="M610 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.08"/>
 <path d="M623 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.10"/>
@@ -18,64 +18,93 @@
 <path d="M714 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.26"/>
 <rect x="24" y="15" width="42" height="42" rx="11" fill="#D9D5FF" stroke="none" stroke-width="1.5"/>
 <path transform="translate(32 23) scale(1.083)" d="M2 7h20v13H2zM8 7V4h8v3M2 11l10 3 10-3M12 12v4" fill="none" stroke="#242B55" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
-<text x="82" y="45" text-anchor="start" fill="#FFFFFF" font-size="25" font-weight="700" letter-spacing="0">系统架构  /  搜索、匹配与数据归属</text>
+<text x="82" y="45" text-anchor="start" fill="#FFFFFF" font-size="25" font-weight="700" letter-spacing="0">系统架构  /  两条采集通道，一个调度入口</text>
 <text x="972" y="43" text-anchor="end" fill="#D9D5FF" font-size="16" font-weight="700" letter-spacing="1.4">JOB AGENT   /   01</text>
+<text x="500" y="97" text-anchor="middle" fill="#425975" font-size="15" font-weight="600" letter-spacing="0">React 工作台   /   三个页面分别调用 Java API</text>
 <g>
-<rect x="24" y="98" width="272" height="118" rx="14" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
-<rect x="42" y="114" width="34" height="34" rx="9" fill="#F1F0FF" stroke="none" stroke-width="1.5"/>
-<path transform="translate(48 120) scale(0.917)" d="M2 5h20v14H2z M2 9h20 M5 7h.2 M8 7h.2 M6 13l2 2-2 2 M11 17h5" fill="none" stroke="#5248AA" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
-<text x="87" y="139" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">客户端</text>
-<text x="42" y="173" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">React 工作台、浏览器扩展</text>
-<text x="42" y="197" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">可选的 MCP 工具</text>
+<rect x="27.0" y="109.0" width="278" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="166" y="144" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">BOSS 直聘</text>
+<text x="166" y="169" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">企业目录 · 岗位库</text>
 </g>
 <g>
-<rect x="364" y="98" width="272" height="118" rx="14" fill="#5248AA" stroke="#5248AA" stroke-width="1.5"/>
-<rect x="382" y="114" width="34" height="34" rx="9" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
-<path transform="translate(388 120) scale(0.917)" d="M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3" fill="none" stroke="#5248AA" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
-<text x="427" y="139" text-anchor="start" fill="white" font-size="21" font-weight="700" letter-spacing="0">Java 业务服务</text>
-<text x="382" y="173" text-anchor="start" fill="white" font-size="17" font-weight="500" letter-spacing="0">Spring Boot 管理任务与历史</text>
-<text x="382" y="197" text-anchor="start" fill="white" font-size="17" font-weight="500" letter-spacing="0">调度、断点和草稿去重</text>
+<rect x="361.0" y="109.0" width="278" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="500" y="144" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">定时任务</text>
+<text x="500" y="169" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">计划编辑 · 运行记录</text>
 </g>
 <g>
-<rect x="704" y="98" width="272" height="118" rx="14" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
-<rect x="722" y="114" width="34" height="34" rx="9" fill="#F1F0FF" stroke="none" stroke-width="1.5"/>
-<path transform="translate(728 120) scale(0.917)" d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z M4 2v4M2 4h4M20 18v4m-2-2h4" fill="none" stroke="#5248AA" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
-<text x="767" y="139" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">Python Agent</text>
-<text x="722" y="173" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">FastAPI 处理内部请求</text>
-<text x="722" y="197" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">规则规划、检索与证据评分</text>
+<rect x="695.0" y="109.0" width="278" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="834" y="144" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">企业联合搜索</text>
+<text x="834" y="169" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">官网链接 · 企业岗位库</text>
 </g>
-<path d="M297 157h64" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<text x="330" y="141" text-anchor="middle" fill="#425975" font-size="15" font-weight="600" letter-spacing="0">/api</text>
-<path d="M637 157h64" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<text x="670" y="141" text-anchor="middle" fill="#425975" font-size="15" font-weight="600" letter-spacing="0">HTTP</text>
-<path d="M416 217V249H160V290" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<path d="M500 217V290" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<path d="M840 217V290" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#std)"/>
-<text x="265" y="275" text-anchor="middle" fill="#425975" font-size="15" font-weight="600" letter-spacing="0">主数据源</text>
-<text x="579" y="259" text-anchor="middle" fill="#425975" font-size="15" font-weight="600" letter-spacing="0">独立连接池</text>
-<text x="900" y="260" text-anchor="middle" fill="#425975" font-size="15" font-weight="600" letter-spacing="0">按需访问</text>
+<path d="M166 187V250" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="252" y="224" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">/api/boss/collector</text>
+<path d="M500 187V250" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="421" y="224" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">/api/schedules</text>
+<path d="M834 187V250" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="728" y="224" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">/api/enterprise/catalog</text>
+<rect x="16" y="232" width="968" height="127" rx="16" fill="#E8EAF8" stroke="#C6C9EB" stroke-width="1.5"/>
 <g>
-<rect x="24" y="293" width="272" height="118" rx="14" fill="#F1F0FF" stroke="#C1BBEF" stroke-width="1.5"/>
-<rect x="42" y="309" width="34" height="34" rx="9" fill="white" stroke="none" stroke-width="1.5"/>
-<path transform="translate(48 315) scale(0.917)" d="M3 6a9 3.5 0 1 0 18 0a9 3.5 0 1 0-18 0 M3 6v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0" fill="none" stroke="#5248AA" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
-<text x="87" y="334" text-anchor="start" fill="#242B55" font-size="21" font-weight="700" letter-spacing="0">H2 主库</text>
-<text x="42" y="368" text-anchor="start" fill="#242B55" font-size="17" font-weight="500" letter-spacing="0">简历快照、搜索历史和草稿</text>
-<text x="42" y="392" text-anchor="start" fill="#242B55" font-size="17" font-weight="500" letter-spacing="0">任务进度与 BOSS 岗位库</text>
+<rect x="36.0" y="252.0" width="260" height="78" rx="12" fill="#F1F0FF" stroke="#C1BBEF" stroke-width="1.5"/>
+<text x="166" y="287" text-anchor="middle" fill="#242B55" font-size="20" font-weight="700" letter-spacing="0">BossCollectorService</text>
+<text x="166" y="312" text-anchor="middle" fill="#242B55" font-size="17" font-weight="500" letter-spacing="0">企业链接、分页与分组</text>
 </g>
 <g>
-<rect x="364" y="293" width="272" height="118" rx="14" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
-<rect x="382" y="309" width="34" height="34" rx="9" fill="#F1F0FF" stroke="none" stroke-width="1.5"/>
-<path transform="translate(388 315) scale(0.917)" d="M3 6a9 3.5 0 1 0 18 0a9 3.5 0 1 0-18 0 M3 6v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0" fill="none" stroke="#5248AA" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
-<text x="427" y="334" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">MySQL 企业库</text>
-<text x="382" y="368" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">官网岗位、分页与类别</text>
-<text x="382" y="392" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">使用独立的数据库配置</text>
+<rect x="374.0" y="252.0" width="252" height="78" rx="12" fill="#5248AA" stroke="#5248AA" stroke-width="1.5"/>
+<text x="500" y="287" text-anchor="middle" fill="white" font-size="20" font-weight="700" letter-spacing="0">定时调度</text>
+<text x="500" y="312" text-anchor="middle" fill="white" font-size="17" font-weight="500" letter-spacing="0">ScheduleService · Runner</text>
 </g>
 <g>
-<rect x="704" y="293" width="272" height="118" rx="14" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
-<rect x="722" y="309" width="34" height="34" rx="9" fill="#F1F0FF" stroke="none" stroke-width="1.5"/>
-<path transform="translate(728 315) scale(0.917)" d="M7 19a5 5 0 0 1-1-9.9 6.5 6.5 0 0 1 12.8 1A4.5 4.5 0 0 1 18 19z M9 14l3-3 3 3m-3-3v6" fill="none" stroke="#5248AA" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
-<text x="767" y="334" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">外部服务</text>
-<text x="722" y="368" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">企业官网与招聘网站</text>
-<text x="722" y="392" text-anchor="start" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">可选模型仅补充解释</text>
+<rect x="704.0" y="252.0" width="260" height="78" rx="12" fill="#F1F0FF" stroke="#C1BBEF" stroke-width="1.5"/>
+<text x="834" y="287" text-anchor="middle" fill="#242B55" font-size="20" font-weight="700" letter-spacing="0">EnterpriseCollector</text>
+<text x="834" y="312" text-anchor="middle" fill="#242B55" font-size="17" font-weight="500" letter-spacing="0">版本快照、逐页采集</text>
 </g>
+<path d="M374 291H298" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#sub)"/>
+<text x="335" y="281" text-anchor="middle" fill="#5248AA" font-size="16" font-weight="600" letter-spacing="0">复用</text>
+<path d="M626 291H702" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#sub)"/>
+<text x="665" y="281" text-anchor="middle" fill="#5248AA" font-size="16" font-weight="600" letter-spacing="0">复用</text>
+<path d="M166 330V426" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="226" y="384" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">WebSocket</text>
+<path d="M500 330V426" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="540" y="384" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">Store</text>
+<path d="M834 330V426" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="872" y="384" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">HTTP</text>
+<g>
+<rect x="27.0" y="428.0" width="278" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="166" y="463" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">Chrome 扩展</text>
+<text x="166" y="488" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">已配对的浏览器会话</text>
+</g>
+<g>
+<rect x="362.0" y="428.0" width="276" height="78" rx="12" fill="#F1F0FF" stroke="#C1BBEF" stroke-width="1.5"/>
+<text x="500" y="463" text-anchor="middle" fill="#242B55" font-size="20" font-weight="700" letter-spacing="0">H2 主库</text>
+<text x="500" y="488" text-anchor="middle" fill="#242B55" font-size="17" font-weight="500" letter-spacing="0">计划、任务、断点与 BOSS 岗位</text>
+</g>
+<g>
+<rect x="695.0" y="428.0" width="278" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="834" y="463" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">FastAPI 适配器</text>
+<text x="834" y="488" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">官网类别、链接、列表页</text>
+</g>
+<path d="M282 330V390H398V426" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="341" y="380" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">落库</text>
+<path d="M718 330V390H602V426" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="660" y="380" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">快照</text>
+<g>
+<rect x="27.0" y="548.0" width="278" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="166" y="583" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">BOSS 官网</text>
+<text x="166" y="608" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">用户登录的标签页</text>
+</g>
+<g>
+<rect x="362.0" y="548.0" width="276" height="78" rx="12" fill="#E5F6EF" stroke="#98CDBA" stroke-width="1.5"/>
+<text x="500" y="583" text-anchor="middle" fill="#0F674C" font-size="20" font-weight="700" letter-spacing="0">MySQL 企业库</text>
+<text x="500" y="608" text-anchor="middle" fill="#165740" font-size="17" font-weight="500" letter-spacing="0">官网岗位、分页回执与类别</text>
+</g>
+<g>
+<rect x="695.0" y="548.0" width="278" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
+<text x="834" y="583" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">企业招聘官网</text>
+<text x="834" y="608" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">按来源选择读取方式</text>
+</g>
+<path d="M166 506V546" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<path d="M834 506V546" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="396" y="349" text-anchor="middle" font-size="14" font-weight="600" fill="#35376B">Spring Boot</text>
+<path d="M734 330V405H666V587H640" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#sub)"/>
+<text x="701" y="535" text-anchor="middle" fill="#5248AA" font-size="16" font-weight="600" letter-spacing="0">JDBC</text>
 </svg>
