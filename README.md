@@ -1,115 +1,139 @@
-# Job Agent Platform · 岗位采集与调度工作台
+<h1 align="center">Job Agent Platform</h1>
+<p align="center"><strong>从 BOSS 直聘和企业官网采集岗位，在本机跟踪新增、管理断点和安排定时任务。</strong></p>
+<p align="center"><code>React</code>　<code>Spring Boot</code>　<code>Chrome 扩展</code>　<code>FastAPI</code>　<code>H2 / MySQL</code></p>
 
-在本机维护两套岗位库。**BOSS 直聘**按企业采集职位，**企业联合搜索**按官网类别和城市跟踪岗位，**定时任务**复用两套采集器。页面关闭后，已启动的任务仍由 Java 服务管理。
+[快速启动](#快速启动) · [系统架构](#系统架构) · [BOSS 直聘](#boss-直聘) · [企业联合搜索](#企业联合搜索) · [定时任务](#定时任务) · [代码与验证](#代码与验证)
 
-[系统架构](#系统架构) · [快速启动](#快速启动) · [BOSS 直聘](#boss-直聘) · [企业联合搜索](#企业联合搜索) · [定时任务](#定时任务) · [源码走读](docs/architecture.md) · [接口文档](docs/api.md)
-
-## 系统架构
-
-![React 三个页面调用 Spring Boot。BOSS 采集器通过 WebSocket 连接 Chrome 扩展，官网采集器通过 HTTP 调用 FastAPI。Java 负责调度和持久化。](docs/diagrams/architecture.svg)
-
-| 页面 | 采集或调度方式 | 数据归属 |
+| 想完成的操作 | 从哪个页面开始 | 在哪里确认结果 |
 |---|---|---|
-| [BOSS 直聘](#boss-直聘) | 已配对的 Chrome 扩展读取用户登录的官网页面 | H2 中的企业目录、查询链接、分页记录和岗位 |
-| [企业联合搜索](#企业联合搜索) | Java 按企业逐页调用 Python 官网适配器 | H2 保存链接与任务快照，MySQL 保存岗位、分页回执和官网类别 |
-| [定时任务](#定时任务) | Spring 在本机检查到期计划，按平台调用对应采集器 | H2 保存计划和运行历史，采集结果仍归对应岗位库 |
-
-### 手动采集与定时执行
-
-![手动操作直接启动页面对应的采集器。计划执行先检查平台是否空闲，再复用同一采集器并记录进度。](docs/diagrams/flow.svg)
-
-**首次使用建议先手动跑通一家企业。** 确认岗位库能读到结果，再在定时任务中选择该平台。调度器不会代替用户登录，也不会补齐尚未配置的企业目录或链接。
+| 按企业范围采集职位，按 HR 或日期查看新增 | [BOSS 直聘](#boss-直聘) | 本地岗位库、每日新增趋势和回收站 |
+| 跟踪多家企业官网的职位，分批读取或续采 | [企业联合搜索](#企业联合搜索) | 企业岗位库、各企业已采页数和状态 |
+| 工作日定时更新，查看某次任务为何跳过 | [定时任务](#定时任务) | 下次触发时间、运行历史和新增量 |
 
 ## 快速启动
 
-准备 Docker 和支持 `include` 的 Docker Compose，在仓库根目录启动本地服务。
+准备 Git、Bash、OpenSSL、Docker 和支持 `include` 的 Docker Compose。默认使用本机 `15173`、`8080` 和 `13316` 端口。
 
 ```bash
 git clone https://github.com/huazaizaiii/job-agent-platform.git
 cd job-agent-platform
 bash scripts/docker.sh
 bash scripts/docker.sh ps
+curl -fsS http://127.0.0.1:15173/api/health
 ```
 
-打开 [本机工作台](http://127.0.0.1:15173)。首次启动会配置 Nginx、Java API、Python 服务和 MySQL 8.4。下面的只读请求可以检查服务、任务状态和计划列表，不会启动采集。
+健康检查返回 `"status":"ok"` 后，打开[本机工作台](http://127.0.0.1:15173)。首次体验建议先在[企业联合搜索](http://127.0.0.1:15173/#enterprise)选择一家已适配企业，生成招聘链接并预览一页。预览不写入岗位库。确认来源可用后再开始采集或创建计划。
+
+<details>
+<summary>检查扩展、任务与调度状态，或停止本地服务</summary>
+
+以下查询只读，不会启动采集。
 
 ```bash
 base=http://127.0.0.1:15173/api
-curl -s "$base/health"
-curl -s "$base/boss/collector/browser"
-curl -s "$base/enterprise/catalog/task"
-curl -s "$base/schedules"
+curl -fsS "$base/boss/collector/browser"
+curl -fsS "$base/enterprise/catalog/task"
+curl -fsS "$base/schedules"
 ```
 
-使用 `bash scripts/docker.sh stop` 停止服务并保留数据。本机开发可用 JDK 21、Python 3.11+ 和 Node.js 22.12+ 运行 `bash scripts/dev.sh`。开发模式访问 [5173 端口](http://127.0.0.1:5173)，企业库需另配 MySQL。两种模式共享 H2 文件，不能同时运行。详见[运行手册](docs/operations.md)。
+使用 `bash scripts/docker.sh stop` 停止服务并保留本地数据。开发模式使用 JDK 21、Python 3.11+ 和 Node.js 22.12+。两种模式共用 H2 文件，请勿同时运行。详见[运行手册](docs/operations.md)。
+
+</details>
+
+## 系统架构
+
+React 只调用 Java 的 `/api`。Spring Boot 持有任务状态和数据库连接，分别通过 **WebSocket 驱动 Chrome 扩展**、通过 **HTTP 调用 Python 官网适配器**。定时任务复用这两条采集路径。
+
+[![BOSS 通过配对扩展读取页面，企业官网通过 FastAPI 读取。调度器调用两套采集器，Java 负责 H2 和 MySQL 写入。](docs/diagrams/architecture.svg)](docs/diagrams/architecture.svg)
+
+<details>
+<summary>查看手动采集与定时执行的汇合流程</summary>
+
+![页面直接启动平台采集器，定时计划先判断平台占用，再复用采集器并记录执行进度。](docs/diagrams/flow.svg)
+
+关闭工作台标签页不会停止 Java 任务。调度依赖主机和 Java 服务持续运行，BOSS 通道还依赖已登录且扩展在线的 Chrome。
+
+</details>
 
 ## BOSS 直聘
 
-[打开本机页面](http://127.0.0.1:15173/#boss) · [功能架构图](docs/diagrams/boss-architecture.svg) · [执行流程图](docs/diagrams/boss-flow.svg) · [源码与接口](docs/architecture.md#boss-直聘)
+[打开页面](http://127.0.0.1:15173/#boss) · [功能架构](docs/diagrams/boss-architecture.svg) · [执行流程](docs/diagrams/boss-flow.svg) · [接口与源码](docs/architecture.md#boss-直聘)
 
-### 页面功能与组件
+**先查企业，再采岗位。** 在 `chrome://extensions` 开启开发者模式，加载[已解压的扩展目录](apps/web/public/boss-extension)，完成配对并自行登录官网。浏览已有岗位摘要时直接读取 H2。
 
-![查询企业、采集控制和岗位管理三个功能分别对应查询链接、Java 采集服务、目录读取和浏览器桥接。](docs/diagrams/boss-architecture.svg)
+1. 在「查询企业」设置城市、薪资和关键词。系统按规模分三批查询，每批读取当前页并保存核验过的查询链接。
+2. 在「采集岗位」勾选目标企业。岗位库中的列表筛选只影响展示，采集范围以本轮勾选为准。
+3. 在岗位库按首次入库日期查看新增，按企业、HR 或关键词筛选。可按需读取完整描述、合并查看同岗记录，或从回收站批量恢复。
 
-- **查询企业**　在 Chrome 加载[仓库内扩展](apps/web/public/boss-extension)，完成配对并登录官网。按公司规模分三批查询，每批读取当前页，保存核验后的企业查询链接。
-- **采集岗位**　选择企业范围，设置城市、薪资、职位关键词及可选的详情关键词。采集范围决定读取哪些企业，岗位库中的筛选只影响已有记录的展示。
-- **查看岗位**　按首次入库日期查看新增趋势，按企业、HR 或关键词筛选。默认展示摘要，按需补全详情。回收站支持批量恢复，恢复后保留首次入库日期。
+<details>
+<summary>功能架构 · 从 BossPage 到浏览器扩展和 H2</summary>
+
+![企业查询、采集控制和岗位管理通过 BossCollectorController 分别调用链接管理、采集服务和目录查询模块。](docs/diagrams/boss-architecture.svg)
+
+[页面状态](apps/web/src/features/boss/useCatalog.ts) · [采集服务](services/api/src/main/java/dev/jobagent/boss/BossCollectorService.java) · [浏览器桥接](services/api/src/main/java/dev/jobagent/boss/BossLiveBroker.java) · [页面读取](apps/web/public/boss-extension/collector.js)
+
+</details>
 
 ### 从企业目录到岗位入库
 
-![扩展返回页面后核验指纹和筛选条件。成功则在 H2 保存岗位和进度，继续读取下一页或下一家，受阻时保留断点。](docs/diagrams/boss-flow.svg)
+[![按批查询企业后，扩展逐页读取岗位。校验通过才写入 H2，验证提示或重复页会保留断点。](docs/diagrams/boss-flow.svg)](docs/diagrams/boss-flow.svg)
 
-Java 通过 `/api/boss/bridge` 与扩展双向通信。读取步骤不依赖 Python 官网适配器。遇到登录验证、异常页面或重复分页时，先检查官网状态和已保存的页码。**暂停**保留续采位置，**停止**结束本轮并保留已入库数据。详见[采集范围与续采](docs/operations.md#boss-采集范围与续采)。
+遇到官网验证或重复页，先检查官网状态，再选择「继续本轮」或「单独续采」。**暂停**保留位置，**停止**结束本轮并保留已提交的岗位。[查看采集范围与续采规则](docs/operations.md#boss-采集范围与续采)
 
 ## 企业联合搜索
 
-[打开本机页面](http://127.0.0.1:15173/#enterprise) · [功能架构图](docs/diagrams/enterprise-architecture.svg) · [执行流程图](docs/diagrams/enterprise-flow.svg) · [源码与接口](docs/architecture.md#企业联合搜索)
+[打开页面](http://127.0.0.1:15173/#enterprise) · [功能架构](docs/diagrams/enterprise-architecture.svg) · [执行流程](docs/diagrams/enterprise-flow.svg) · [接口与源码](docs/architecture.md#企业联合搜索)
 
-### 官网链接、批次与岗位库
+**每家企业独立记录进度。** 选择工作城市和职业类别，按需同步官网类别，生成并保存链接。启动时核对链接版本，版本过期需刷新后重选。
 
-![企业联合搜索通过 Java 管理链接、任务和岗位，FastAPI 读取企业官网，H2 与 MySQL 各自保存任务和数据。](docs/diagrams/enterprise-architecture.svg)
+- 批次大小按每家企业计算。设为 `3` 时，每家本批最多读取三页。设为 `0` 时读至末页。
+- 一家来源受阻时保留页码和原因，继续处理其他企业。续采会跳过已完成的企业。
+- 列表默认按官网发布日期排序，新增量按首次入库日统计。今天入库的岗位可能上周就已发布。
 
-1. 选择城市和企业类别，按需同步官网类别，生成并保存招聘链接。预览只读取一页，不写入岗位库。
-2. 勾选已适配的企业，设置每家企业本批最多读取的页数。设为 `0` 表示读取至末页。启动时校验链接版本，过期后需要刷新重选。
-3. 在岗位库按企业、日期和关键词查询。页面默认按官网发布日期排序，新增统计按首次入库日计算。两个日期可能不同。
+<details>
+<summary>功能架构 · 页面、Java 采集器、FastAPI 与两个数据库</summary>
+
+![链接、批次、岗位查询进入企业控制器。Java 管理 H2 快照和 MySQL 数据，Python 处理来源差异。](docs/diagrams/enterprise-architecture.svg)
+
+[链接配置](apps/web/src/features/enterprise/LinkBuilder.tsx) · [任务推进](services/api/src/main/java/dev/jobagent/enterprise/EnterpriseCollector.java) · [分页事务](services/api/src/main/java/dev/jobagent/enterprise/EnterpriseJobs.java) · [官网适配](services/agent/job_agent/enterprise_catalog.py)
+
+</details>
 
 ### 逐页提交与断点恢复
 
-![先查任务、企业和页码对应的 MySQL 回执。缺失时读取官网并提交岗位和回执，已有回执时直接恢复 H2 进度。](docs/diagrams/enterprise-flow.svg)
+[![查到回执就跳过官网请求，直接恢复 H2。没有回执时读取官网，将岗位与回执一起提交到 MySQL。](docs/diagrams/enterprise-flow.svg)](docs/diagrams/enterprise-flow.svg)
 
-**如果 MySQL 已提交，Java 却在保存进度前退出怎么办？** 续采时先查该页回执，用其中的下一页偏移量恢复 H2 快照，避免重复请求和写入。单家官网读取失败会保留页码，其他企业可以继续。达到批次上限可按原大小续采，或选择继续至末页。
+**例如第 4 页已写入 MySQL，但 H2 只记录到第 3 页。** 续采时，Java 先按任务 ID、企业 ID 和页码查第 4 页回执，取回下一页偏移量，再更新 H2。这样就不必重新请求或写入第 4 页。
 
 ## 定时任务
 
-[打开本机页面](http://127.0.0.1:15173/#schedules) · [功能架构图](docs/diagrams/schedule-architecture.svg) · [执行流程图](docs/diagrams/schedule-flow.svg) · [源码与接口](docs/architecture.md#定时任务)
+[打开页面](http://127.0.0.1:15173/#schedules) · [功能架构](docs/diagrams/schedule-architecture.svg) · [执行流程](docs/diagrams/schedule-flow.svg) · [接口与源码](docs/architecture.md#定时任务)
 
-### 计划与执行器
+**工作日上午 9 点更新企业岗位库。** 创建计划，选择企业联合搜索，勾选企业，设为周一至周五 09:00，启用后核对下次执行时间。对应 Cron 为 `0 9 * * MON-FRI`，时区为 `Asia/Shanghai`。
 
-![计划编辑、运行控制和记录查询通过 ScheduleController 进入 ScheduleService。ScheduleRunner 复用采集器，计划和运行历史写入 H2。](docs/diagrams/schedule-architecture.svg)
+| 来源 | 配置前提 | 新一轮如何运行 |
+|---|---|---|
+| BOSS 直聘 | 已完成企业查询，官网已登录且扩展在线 | 复用当前目录，按计划中的城市、薪资和关键词采集 |
+| 企业联合搜索 | 已保存可用的官网链接 | 按所选企业 ID 取最新链接，排除已移除企业，逐家采至末页 |
 
-| 配置项 | 执行规则 |
-|---|---|
-| 触发时间 | 仅手动、每天、工作日或自定义 Cron，按北京时间执行。例如 `0 9 * * MON-FRI` 表示工作日上午 9 点 |
-| BOSS 直聘 | 先完成企业查询。执行时复用目录，要求已登录且扩展在线 |
-| 企业联合搜索 | 计划保存选中的企业 ID，新一轮使用最新已保存的官网链接，按企业采至末页 |
-| 历史与控制 | 每个计划最多保留 10 次运行记录。关闭开关只阻止后续触发，需要结束当前采集时使用停止操作 |
+<details>
+<summary>功能架构 · 计划编辑、服务端调度和执行记录</summary>
 
-### 到期触发、互斥与恢复
+![编辑器通过 ScheduleController 保存计划，ScheduleService 检查到期与互斥，ScheduleRunner 分发任务，H2 保存历史。](docs/diagrams/schedule-architecture.svg)
 
-![到期或手动运行先检查平台占用。空闲时先登记运行记录，再启动或恢复采集器。服务重启标记中断，保留可用断点。](docs/diagrams/schedule-flow.svg)
+[编辑器](apps/web/src/features/schedules/ScheduleEditor.tsx) · [时间与互斥](services/api/src/main/java/dev/jobagent/schedule/ScheduleService.java) · [执行与恢复](services/api/src/main/java/dev/jobagent/schedule/ScheduleRunner.java)
 
-调度检查由 Java 服务执行，页面只轮询进度。同一平台已有计划运行时，手动触发会收到冲突提示，定时触发不会排队补跑。重启后计算下一次执行时间。**继续采集**沿用有效断点，**重新运行**从头开始。
+</details>
+
+### 到期、互斥与恢复
+
+[![计划触发后先检查同平台任务，空闲时记录运行并调用采集器，重启后保留可用断点。](docs/diagrams/schedule-flow.svg)](docs/diagrams/schedule-flow.svg)
+
+计划卡片最多保留 10 次运行记录。同平台已有计划执行时，手动触发返回冲突，定时触发不排队。服务离线期间错过的执行不会补跑。关闭开关只影响后续触发。需要沿用进度时选择「继续采集」，「重新运行」会从头开始。
 
 ## 代码与验证
 
-| 入口 | 主要职责 |
-|---|---|
-| [React 页面](apps/web/src/features) · [Chrome 扩展](apps/web/public/boss-extension) | 页面状态、查询过滤、任务轮询与浏览器交互 |
-| [Spring Boot](services/api/src/main/java/dev/jobagent) | API、执行器、事务、任务快照、两套岗位库 |
-| [FastAPI 来源路由](services/agent/job_agent/routes/sources.py) · [浏览器辅助脚本](services/browser) | 企业官网类别、链接生成、页面读取和结果标准化 |
-| [运行手册](docs/operations.md) · [架构与源码](docs/architecture.md) | 启动、操作、数据边界、异常恢复和测试入口 |
-
-安装开发依赖后，在仓库根目录运行以下检查。外部官网可用性、账号登录和实际采集结果需要在授权环境单独确认。
+安装[开发依赖](docs/operations.md)后，从仓库根目录运行以下检查。测试使用模拟页面或隔离数据，外部网站可用性需在授权环境另行确认。
 
 ```bash
 (cd services/api && bash ../../scripts/mvn.sh -Dtest=BossCollectorTest,EnterpriseCatalogTest,ScheduleTest test)
@@ -118,4 +142,10 @@ Java 通过 `/api/boss/bridge` 与扩展双向通信。读取步骤不依赖 Pyt
 (cd apps/web && npm run build)
 ```
 
-工作台面向本机单用户。请仅在获准的范围内使用，登录和验证由用户在官网完成。请勿提交账号凭据、浏览器会话和本地数据库。仓库暂未指定开源许可证。
+## 使用与贡献
+
+工作台面向本机单用户。请仅在获准范围内使用，并自行完成官网登录和验证。反馈问题时请提供页面、操作步骤和脱敏后的任务状态。请勿提交账号、会话、配对信息或本地数据库。
+
+[源码导航](docs/architecture.md) · [运行手册](docs/operations.md) · [提交问题](https://github.com/huazaizaiii/job-agent-platform/issues) · [维护者](https://github.com/huazaizaiii)
+
+仓库暂未指定开源许可证。

@@ -1,92 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" width="1000" height="660" role="img" aria-labelledby="name desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
-<title id="name">JOB AGENT · 企业联合搜索  /  一页数据如何安全续采</title><desc id="desc">校验链接版本后逐企业处理。按任务、企业、页码查 MySQL 提交记录。已提交则复用回执，否则读取官网后写入数据库。用回执更新 H2。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 706" width="960" height="706" role="img" aria-labelledby="name desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="name">企业联合搜索  ·  一页数据如何续采</title><desc id="desc">提交企业、链接版本和批次，每家企业独立计算本批页数。版本过期时，拒绝启动，刷新后重新选择企业。按断点查 MySQL 回执，使用任务 ID、企业 ID 和页码。已有回执时，跳至第 4 步，复用回执，无需重复访问官网。读取官网并按页提交，岗位与分页回执一同写入 MySQL。来源受阻时，转到下一家企业，保留受阻企业的页码和原因。根据回执更新 H2，写入任务进度与下一页偏移量。达到上限时，暂停该企业，继续下一家，后续可按批次续采或读至末页。检查剩余企业与页码，有待采页则回到第 2 步。本批结束时，汇总每家企业的结果，完成、部分完成、暂停或阻塞。若 MySQL 提交后服务中断，恢复时第 2 步可查到回执，直接修复 H2 快照。</desc>
 <defs>
-<marker id="std" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#57718E"/></marker>
-<marker id="sub" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#5248AA"/></marker>
-<marker id="warn" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#A14612"/></marker>
+<marker id="std" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 4.5 0 9Z" fill="#57718E"/></marker>
+<marker id="sub" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 4.5 0 9Z" fill="#5248AA"/></marker>
+<marker id="warn" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 4.5 0 9Z" fill="#A14612"/></marker>
 </defs>
-<rect x="1" y="1" width="998" height="658" rx="18" fill="#F6F9FD" stroke="#D3DFEC" stroke-width="1.5"/>
-<path d="M0 18Q0 0 18 0H982Q1000 0 1000 18V72H0Z" fill="#242B55"/>
-<path d="M610 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.08"/>
-<path d="M623 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.10"/>
-<path d="M636 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.12"/>
-<path d="M649 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.15"/>
-<path d="M662 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.17"/>
-<path d="M675 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.19"/>
-<path d="M688 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.21"/>
-<path d="M701 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.23"/>
-<path d="M714 72l45-72" stroke="#D9D5FF" stroke-width="2" opacity="0.26"/>
-<rect x="24" y="15" width="42" height="42" rx="11" fill="#D9D5FF" stroke="none" stroke-width="1.5"/>
-<path transform="translate(32 23) scale(1.083)" d="M2 7h20v13H2zM8 7V4h8v3M2 11l10 3 10-3M12 12v4" fill="none" stroke="#242B55" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
-<text x="82" y="45" text-anchor="start" fill="#FFFFFF" font-size="25" font-weight="700" letter-spacing="0">企业联合搜索  /  一页数据如何安全续采</text>
-<text x="972" y="43" text-anchor="end" fill="#D9D5FF" font-size="16" font-weight="700" letter-spacing="1.4">JOB AGENT   /   06</text>
+<rect x="1" y="1" width="958" height="704" rx="18" fill="#F6F9FD" stroke="#D2DEEB" stroke-width="1.5"/>
+<path d="M0 18Q0 0 18 0H942Q960 0 960 18V68H0Z" fill="#242B55"/>
+<path transform="translate(24 20) scale(1.167)" d="M3 5h3v4H3z M3 15h3v4H3z M17 10h4v4h-4z M6 7h4v10H6m4-5h7" fill="none" stroke="#D9D5FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
+<text x="70" y="43" text-anchor="start" fill="white" font-size="25" font-weight="700" letter-spacing="0">企业联合搜索  ·  一页数据如何续采</text>
+<text x="932" y="41" text-anchor="end" fill="#D9D5FF" font-size="16" font-weight="700" letter-spacing="1">JOB AGENT   /   06</text>
 <g>
-<rect x="25.0" y="109.0" width="270" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
-<text x="160" y="144" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">生成招聘链接</text>
-<text x="160" y="169" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">选择城市和官网类别</text>
+<rect x="52" y="94" width="402" height="82" rx="12" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
+<rect x="68" y="116" width="38" height="38" rx="11" fill="#5248AA" stroke="none" stroke-width="1.5"/>
+<text x="87" y="142" text-anchor="middle" fill="white" font-size="18" font-weight="700" letter-spacing="0">01</text>
+<text x="121" y="131" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">提交企业、链接版本和批次</text>
+<text x="121" y="158" text-anchor="start" fill="#425975" font-size="18" font-weight="500" letter-spacing="0">每家企业独立计算本批页数</text>
+</g>
+<path d="M253 177V209" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#sub)"/>
+<path d="M455 141H590" fill="none" stroke="#A14612" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#warn)"/>
+<text x="523" y="129" text-anchor="middle" fill="#A14612" font-size="17" font-weight="600" letter-spacing="0">版本过期</text>
+<g>
+<rect x="593.0" y="94.0" width="340" height="82" rx="12" fill="#FFF2E5" stroke="#EDBD91" stroke-width="1.5"/>
+<text x="763" y="131" text-anchor="middle" fill="#923800" font-size="21" font-weight="700" letter-spacing="0">拒绝启动</text>
+<text x="763" y="158" text-anchor="middle" fill="#803711" font-size="18" font-weight="500" letter-spacing="0">刷新后重新选择企业</text>
 </g>
 <g>
-<rect x="363.0" y="109.0" width="274" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
-<text x="500" y="144" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">选择企业和批次大小</text>
-<text x="500" y="169" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">提交链接版本与企业 ID</text>
+<rect x="52" y="212" width="402" height="82" rx="12" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
+<rect x="68" y="234" width="38" height="38" rx="11" fill="#5248AA" stroke="none" stroke-width="1.5"/>
+<text x="87" y="260" text-anchor="middle" fill="white" font-size="18" font-weight="700" letter-spacing="0">02</text>
+<text x="121" y="249" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">按断点查 MySQL 回执</text>
+<text x="121" y="276" text-anchor="start" fill="#425975" font-size="18" font-weight="500" letter-spacing="0">使用任务 ID、企业 ID 和页码</text>
+</g>
+<path d="M253 295V327" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#sub)"/>
+<path d="M455 259H590" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#sub)"/>
+<text x="523" y="247" text-anchor="middle" fill="#5248AA" font-size="17" font-weight="600" letter-spacing="0">已有回执</text>
+<g>
+<rect x="593.0" y="212.0" width="340" height="82" rx="12" fill="#E2F6EF" stroke="#97D4BE" stroke-width="1.5"/>
+<text x="763" y="249" text-anchor="middle" fill="#075F4C" font-size="21" font-weight="700" letter-spacing="0">跳至第 4 步</text>
+<text x="763" y="276" text-anchor="middle" fill="#165740" font-size="18" font-weight="500" letter-spacing="0">复用回执，无需重复访问官网</text>
 </g>
 <g>
-<rect x="706.0" y="109.0" width="268" height="78" rx="12" fill="#F1F0FF" stroke="#C1BBEF" stroke-width="1.5"/>
-<text x="840" y="144" text-anchor="middle" fill="#242B55" font-size="20" font-weight="700" letter-spacing="0">校验版本和可用性</text>
-<text x="840" y="169" text-anchor="middle" fill="#242B55" font-size="17" font-weight="500" letter-spacing="0">拒绝过期或重复选择</text>
+<rect x="52" y="330" width="402" height="82" rx="12" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
+<rect x="68" y="352" width="38" height="38" rx="11" fill="#5248AA" stroke="none" stroke-width="1.5"/>
+<text x="87" y="378" text-anchor="middle" fill="white" font-size="18" font-weight="700" letter-spacing="0">03</text>
+<text x="121" y="367" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">读取官网并按页提交</text>
+<text x="121" y="394" text-anchor="start" fill="#425975" font-size="18" font-weight="500" letter-spacing="0">岗位与分页回执一同写入 MySQL</text>
 </g>
-<path d="M295 148H361" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<path d="M637 148H704" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<path d="M253 413V445" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#sub)"/>
+<path d="M455 377H590" fill="none" stroke="#A14612" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#warn)"/>
+<text x="523" y="365" text-anchor="middle" fill="#A14612" font-size="17" font-weight="600" letter-spacing="0">来源受阻</text>
 <g>
-<rect x="706.0" y="252.0" width="268" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
-<text x="840" y="287" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">按企业读取断点</text>
-<text x="840" y="312" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">任务 ID、企业 ID、页码</text>
+<rect x="593.0" y="330.0" width="340" height="82" rx="12" fill="#FFF2E5" stroke="#EDBD91" stroke-width="1.5"/>
+<text x="763" y="367" text-anchor="middle" fill="#923800" font-size="21" font-weight="700" letter-spacing="0">转到下一家企业</text>
+<text x="763" y="394" text-anchor="middle" fill="#803711" font-size="18" font-weight="500" letter-spacing="0">保留受阻企业的页码和原因</text>
 </g>
-<path d="M840 187V250" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<text x="876" y="224" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">通过</text>
-<path d="M386.0 291L500 239.0L614.0 291L500 343.0Z" fill="#F1F0FF" stroke="#5248AA" stroke-width="2"/>
-<text x="500" y="297" text-anchor="middle" fill="#242B55" font-size="18" font-weight="700" letter-spacing="0">已有回执？</text>
-<path d="M706 291H616" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<text x="660" y="281" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">查 MySQL</text>
 <g>
-<rect x="25.0" y="252.0" width="270" height="78" rx="12" fill="white" stroke="#C8D7E6" stroke-width="1.5"/>
-<text x="160" y="287" text-anchor="middle" fill="#152B45" font-size="20" font-weight="700" letter-spacing="0">调用 Python 读取官网</text>
-<text x="160" y="312" text-anchor="middle" fill="#425975" font-size="17" font-weight="500" letter-spacing="0">返回岗位和下一页游标</text>
+<rect x="52" y="448" width="402" height="82" rx="12" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
+<rect x="68" y="470" width="38" height="38" rx="11" fill="#5248AA" stroke="none" stroke-width="1.5"/>
+<text x="87" y="496" text-anchor="middle" fill="white" font-size="18" font-weight="700" letter-spacing="0">04</text>
+<text x="121" y="485" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">根据回执更新 H2</text>
+<text x="121" y="512" text-anchor="start" fill="#425975" font-size="18" font-weight="500" letter-spacing="0">写入任务进度与下一页偏移量</text>
 </g>
-<path d="M386 291H297" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<text x="340" y="281" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">否</text>
+<path d="M253 531V563" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#sub)"/>
+<path d="M455 495H590" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
+<text x="523" y="483" text-anchor="middle" fill="#425975" font-size="17" font-weight="600" letter-spacing="0">达到上限</text>
 <g>
-<rect x="25.0" y="416.0" width="270" height="78" rx="12" fill="#5248AA" stroke="#5248AA" stroke-width="1.5"/>
-<text x="160" y="451" text-anchor="middle" fill="white" font-size="20" font-weight="700" letter-spacing="0">MySQL 按页提交</text>
-<text x="160" y="476" text-anchor="middle" fill="white" font-size="17" font-weight="500" letter-spacing="0">岗位和页面回执同事务</text>
+<rect x="593.0" y="448.0" width="340" height="82" rx="12" fill="#F1F0FF" stroke="#C1BBEF" stroke-width="1.5"/>
+<text x="763" y="485" text-anchor="middle" fill="#242B55" font-size="21" font-weight="700" letter-spacing="0">暂停该企业，继续下一家</text>
+<text x="763" y="512" text-anchor="middle" fill="#242B55" font-size="18" font-weight="500" letter-spacing="0">后续可按批次续采或读至末页</text>
 </g>
-<path d="M160 330V414" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<text x="196" y="378" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">成功</text>
 <g>
-<rect x="363.0" y="416.0" width="274" height="78" rx="12" fill="#F1F0FF" stroke="#C1BBEF" stroke-width="1.5"/>
-<text x="500" y="451" text-anchor="middle" fill="#242B55" font-size="20" font-weight="700" letter-spacing="0">用回执更新 H2</text>
-<text x="500" y="476" text-anchor="middle" fill="#242B55" font-size="17" font-weight="500" letter-spacing="0">进度、页码与偏移量</text>
+<rect x="52" y="566" width="402" height="82" rx="12" fill="white" stroke="#C7D6E6" stroke-width="1.5"/>
+<rect x="68" y="588" width="38" height="38" rx="11" fill="#5248AA" stroke="none" stroke-width="1.5"/>
+<text x="87" y="614" text-anchor="middle" fill="white" font-size="18" font-weight="700" letter-spacing="0">05</text>
+<text x="121" y="603" text-anchor="start" fill="#152B45" font-size="21" font-weight="700" letter-spacing="0">检查剩余企业与页码</text>
+<text x="121" y="630" text-anchor="start" fill="#425975" font-size="18" font-weight="500" letter-spacing="0">有待采页则回到第 2 步</text>
 </g>
-<path d="M295 455H361" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<path d="M500 343V414" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#sub)"/>
-<text x="571" y="384" text-anchor="middle" fill="#5248AA" font-size="16" font-weight="600" letter-spacing="0">是，复用回执</text>
-<path d="M726.0 455L840 403.0L954.0 455L840 507.0Z" fill="#F1F0FF" stroke="#5248AA" stroke-width="2"/>
-<text x="840" y="461" text-anchor="middle" fill="#242B55" font-size="18" font-weight="700" letter-spacing="0">继续采集？</text>
-<path d="M637 455H724" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<path d="M840 403V332" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#sub)"/>
-<text x="878" y="374" text-anchor="middle" fill="#5248AA" font-size="16" font-weight="600" letter-spacing="0">是</text>
+<path d="M455 613H590" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#sub)"/>
+<text x="523" y="601" text-anchor="middle" fill="#5248AA" font-size="17" font-weight="600" letter-spacing="0">本批结束</text>
 <g>
-<rect x="706.0" y="553.0" width="268" height="78" rx="12" fill="#E5F6EF" stroke="#98CDBA" stroke-width="1.5"/>
-<text x="840" y="588" text-anchor="middle" fill="#0F674C" font-size="20" font-weight="700" letter-spacing="0">汇总本批状态</text>
-<text x="840" y="613" text-anchor="middle" fill="#165740" font-size="17" font-weight="500" letter-spacing="0">完成、暂停、部分完成或阻塞</text>
+<rect x="593.0" y="566.0" width="340" height="82" rx="12" fill="#E2F6EF" stroke="#97D4BE" stroke-width="1.5"/>
+<text x="763" y="603" text-anchor="middle" fill="#075F4C" font-size="21" font-weight="700" letter-spacing="0">汇总每家企业的结果</text>
+<text x="763" y="630" text-anchor="middle" fill="#165740" font-size="18" font-weight="500" letter-spacing="0">完成、部分完成、暂停或阻塞</text>
 </g>
-<path d="M840 507V551" fill="none" stroke="#57718E" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#std)"/>
-<text x="866" y="535" text-anchor="middle" fill="#425975" font-size="16" font-weight="600" letter-spacing="0">否</text>
-<g>
-<rect x="25.0" y="553.0" width="610" height="78" rx="12" fill="#FFF3E6" stroke="#E9BE8F" stroke-width="1.5"/>
-<text x="330" y="588" text-anchor="middle" fill="#A14612" font-size="20" font-weight="700" letter-spacing="0">单个来源失败时</text>
-<text x="330" y="613" text-anchor="middle" fill="#773D10" font-size="17" font-weight="500" letter-spacing="0">记录该企业的阻塞原因和页码，继续处理其他企业。</text>
-</g>
-<path d="M25 291H10V592H23" fill="none" stroke="#A14612" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#warn)"/>
-<text x="91" y="381" text-anchor="middle" fill="#A14612" font-size="16" font-weight="600" letter-spacing="0">来源失败</text>
+<path d="M52 607H23V253H50" fill="none" stroke="#5248AA" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#sub)"/>
+<text x="480" y="685" text-anchor="middle" fill="#425975" font-size="18" font-weight="500" letter-spacing="0">若 MySQL 提交后服务中断，恢复时第 2 步可查到回执，直接修复 H2 快照。</text>
 </svg>
